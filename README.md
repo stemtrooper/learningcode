@@ -557,6 +557,9 @@ often, and a student's install must not change underneath them mid-term.
 
 ## Changelog
 
+* **0.16.4** — `learningcode --login` now always asks for a fresh Spark token,
+  even when an old one is cached or set in the environment. Use it when Spark
+  says your token is invalid or has been rotated.
 * **0.16.3** — Spark renamed its model to **TLC-Spark-Flash**; learningcode now
   uses that name and migrates an existing `models.json` and saved model choice
   on the next launch. `/seats` reads Spark's live queue again, so it reports

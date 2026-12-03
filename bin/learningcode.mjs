@@ -661,7 +661,7 @@ async function main() {
 	if (usesSpark) {
 		// With no token anywhere, a bare `learningcode` opens a prompt that looks like a
 		// dead end. Name the hosted escape hatch before asking.
-		if (!(await hasToken(dir, own.login ? undefined : explicitToken))) {
+		if (!own.login && !(await hasToken(dir, explicitToken))) {
 			process.stderr.write(
 				"No Spark token configured, defaulting to " +
 					`${PROVIDER_ID}/${MODEL_ID}.\n` +
@@ -670,7 +670,10 @@ async function main() {
 			);
 		}
 
-		const resolved = await resolveToken(dir, own.login ? undefined : explicitToken);
+		// `--login` forces a fresh paste even when a cached or exported token
+		// exists, so a rotated token can actually be replaced. An explicit
+		// `--token` still wins when the two are combined.
+		const resolved = await resolveToken(dir, explicitToken, { force: own.login });
 		token = resolved.token;
 		tokenSource = resolved.source;
 
