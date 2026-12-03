@@ -129,15 +129,34 @@ async function paceText(body: QuotaBody, ctx: { sessionManager?: { getEntries?: 
 	return paceLine({ steps, reserve });
 }
 
-export const _internals = { quotaLine, isUnlimited, thousands, num, call, paceText };
+export const _internals = { quotaLine, isUnlimited, thousands, num, call, paceText, queueLine };
 
 /**
- * The queue view shape is not guaranteed, so surface the fields we recognise
- * and fall back to raw JSON rather than inventing structure.
+ * Render `/v1/queue`. Spark's shape is `{seats, inUse, running, queued, you}`,
+ * where `queued` is the waiting list and `you` says whether this student is
+ * idle, queued, or generating. Older or unexpected shapes fall back to the
+ * fields we recognise, then to raw JSON, rather than inventing structure.
  */
 function queueLine(body: unknown): string {
 	if (!body || typeof body !== "object") return `Spark queue: ${JSON.stringify(body)}`;
 	const record = body as Record<string, unknown>;
+
+	const seats = typeof record.seats === "number" ? record.seats : null;
+	const inUse = typeof record.inUse === "number" ? record.inUse : null;
+	if (seats !== null && inUse !== null) {
+		const free = Math.max(0, seats - inUse);
+		const waiting = Array.isArray(record.queued)
+			? record.queued.length
+			: typeof record.queued === "number"
+				? record.queued
+				: 0;
+		const you = record.you && typeof record.you === "object" ? (record.you as Record<string, unknown>) : null;
+		const head =
+			you?.state === "generating"
+				? `Spark is generating your reply - ${inUse} of ${seats} seats in use.`
+				: `Spark seats - ${inUse} of ${seats} in use, ${free} free.`;
+		return waiting > 0 ? `${head} ${waiting} waiting in the queue.` : head;
+	}
 
 	const recognised = ["position", "queued", "waiting", "depth", "active", "seats", "available"];
 	const known = Object.entries(record).filter(([key]) => recognised.includes(key));

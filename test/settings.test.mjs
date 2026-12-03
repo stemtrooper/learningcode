@@ -3,9 +3,32 @@ import test from "node:test";
 import { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { addAlwaysAllow, addAlwaysAllowKind, ALWAYS_ALLOW_KEY, ALWAYS_ALLOW_KINDS_KEY, extendModelScope, PACE_RESERVE_KEY, readAlwaysAllow, readAlwaysAllowKinds, readPaceReserve, readPlanStrict, scopedProviders, SCOPED_PROVIDERS_KEY, setPaceReserve, setPlanStrict } from "../lib/settings.mjs";
+import { addAlwaysAllow, addAlwaysAllowKind, ALWAYS_ALLOW_KEY, ALWAYS_ALLOW_KINDS_KEY, extendModelScope, migrateSparkModelPrefs, PACE_RESERVE_KEY, readAlwaysAllow, readAlwaysAllowKinds, readPaceReserve, readPlanStrict, scopedProviders, SCOPED_PROVIDERS_KEY, setPaceReserve, setPlanStrict } from "../lib/settings.mjs";
 
 const scratch = () => mkdtemp(join(tmpdir(), "lc-settings-"));
+
+test("the model rename migrates the saved default and scope", async () => {
+	const dir = await scratch();
+	try {
+		await writeFile(
+			join(dir, "settings.json"),
+			`${JSON.stringify({
+				defaultModel: "tlc-spark/TLC-Spark",
+				enabledModels: ["tlc-spark/TLC-Spark", "orcarouter/openai/gpt-4o-mini"],
+				keep: true,
+			}, null, 2)}\n`,
+		);
+
+		assert.equal(await migrateSparkModelPrefs(dir), true);
+		const raw = JSON.parse(await readFile(join(dir, "settings.json"), "utf-8"));
+		assert.equal(raw.defaultModel, "tlc-spark/TLC-Spark-Flash");
+		assert.deepEqual(raw.enabledModels, ["tlc-spark/TLC-Spark-Flash", "orcarouter/openai/gpt-4o-mini"]);
+		assert.equal(raw.keep, true, "unrelated settings survive");
+		assert.equal(await migrateSparkModelPrefs(dir), false, "a second run is a no-op");
+	} finally {
+		await rm(dir, { recursive: true, force: true });
+	}
+});
 
 test("the strict plan preset reads false by default and round-trips", async () => {
 	const dir = await scratch();
@@ -189,7 +212,7 @@ test("extendModelScope folds patterns in once and records providers", async () =
 	try {
 		await writeFile(
 			join(dir, "settings.json"),
-			`${JSON.stringify({ enabledModels: ["tlc-spark/TLC-Spark"] }, null, 2)}\n`,
+			`${JSON.stringify({ enabledModels: ["tlc-spark/TLC-Spark-Flash"] }, null, 2)}\n`,
 			"utf-8",
 		);
 		assert.equal(
@@ -198,7 +221,7 @@ test("extendModelScope folds patterns in once and records providers", async () =
 			"first extension writes",
 		);
 		const raw = JSON.parse(await readFile(join(dir, "settings.json"), "utf-8"));
-		assert.deepEqual(raw.enabledModels, ["tlc-spark/TLC-Spark", "orcarouter/openai/gpt-4o-mini"]);
+		assert.deepEqual(raw.enabledModels, ["tlc-spark/TLC-Spark-Flash", "orcarouter/openai/gpt-4o-mini"]);
 		assert.deepEqual(raw[SCOPED_PROVIDERS_KEY], ["orcarouter"]);
 		assert.equal(
 			await extendModelScope(dir, { patterns: ["orcarouter/openai/gpt-4o-mini"], providers: ["orcarouter"] }),

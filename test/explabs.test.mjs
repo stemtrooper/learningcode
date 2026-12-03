@@ -189,13 +189,13 @@ test("the picker keeps only ExpLabs models once it is logged in to", async () =>
 	const dir = await scratch();
 	const listing = [
 		"provider     model                context",
-		"tlc-spark    TLC-Spark            32K",
+		"tlc-spark    TLC-Spark-Flash            32K",
 		"anthropic    claude-fable-5       1M",
 		"explabs      glm-5.3-flash        200K",
 	].join("\n");
 	await saveProviderKey(dir, "explabs", "exp_TESTKEY1234567890");
 	assert.deepEqual(visibleModelPatterns(listing, await loggedInProviders(dir, {})), [
-		"tlc-spark/TLC-Spark",
+		"tlc-spark/TLC-Spark-Flash",
 		"explabs/glm-5.3-flash",
 	]);
 });

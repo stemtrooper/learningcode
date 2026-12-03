@@ -40,7 +40,7 @@ test("only thk_ keys are accepted", () => {
 
 test("a provider counts as logged in only with a stored key or its environment variable", async () => {
 	const dir = await scratch();
-	// TLC-Spark is always offered; nothing else is until a key is stored.
+	// TLC-Spark-Flash is always offered; nothing else is until a key is stored.
 	assert.deepEqual([...(await loggedInProviders(dir, {}))], ["tlc-spark"]);
 	await saveProviderKey(dir, "tokenharbor", "thk_TESTKEY12345");
 	assert.ok((await loggedInProviders(dir, {})).has("tokenharbor"));
@@ -68,10 +68,10 @@ test("with nothing logged in, the filter returns null so Pi's default is kept", 
 	assert.equal(visibleModelPatterns(listing, new Set()), null);
 });
 
-test("TLC-Spark stays visible with no key, and OpenCode Go appears once its key is stored", async () => {
+test("TLC-Spark-Flash stays visible with no key, and OpenCode Go appears once its key is stored", async () => {
 	const dir = await scratch();
-	const listing = "provider  model\ntlc-spark  TLC-Spark\nopencode-go  kimi-k2\nanthropic  claude-fable-5\n";
-	assert.deepEqual(visibleModelPatterns(listing, await loggedInProviders(dir, {})), ["tlc-spark/TLC-Spark"]);
+	const listing = "provider  model\ntlc-spark  TLC-Spark-Flash\nopencode-go  kimi-k2\nanthropic  claude-fable-5\n";
+	assert.deepEqual(visibleModelPatterns(listing, await loggedInProviders(dir, {})), ["tlc-spark/TLC-Spark-Flash"]);
 	await saveProviderKey(dir, "opencode-go", "oc_sk_TESTKEY123");
-	assert.deepEqual(visibleModelPatterns(listing, await loggedInProviders(dir, {})), ["tlc-spark/TLC-Spark", "opencode-go/kimi-k2"]);
+	assert.deepEqual(visibleModelPatterns(listing, await loggedInProviders(dir, {})), ["tlc-spark/TLC-Spark-Flash", "opencode-go/kimi-k2"]);
 });

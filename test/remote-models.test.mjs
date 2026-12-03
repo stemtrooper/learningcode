@@ -7,7 +7,7 @@ import { RemoteBridge } from "../lib/remote/bridge.mjs";
 const ENROLL = "model-test-key";
 const TOKEN = "model-test-token";
 
-function fakeAgent(models = [{ provider: "tlc-spark", id: "TLC-Spark", name: "TLC-Spark" }]) {
+function fakeAgent(models = [{ provider: "tlc-spark", id: "TLC-Spark-Flash", name: "TLC-Spark-Flash" }]) {
 	const state = { current: null, switched: [] };
 	return {
 		state,
@@ -65,7 +65,7 @@ async function setup(agent) {
 
 test("the phone sees exactly the models the computer reports", async () => {
 	const models = [
-		{ provider: "tlc-spark", id: "TLC-Spark", name: "TLC-Spark" },
+		{ provider: "tlc-spark", id: "TLC-Spark-Flash", name: "TLC-Spark-Flash" },
 		{ provider: "opencode-go", id: "glm-5.3-flash", name: "GLM 5.3 Flash" },
 	];
 	const { server, bridge, phone } = await setup(fakeAgent(models));
@@ -82,7 +82,7 @@ test("the phone sees exactly the models the computer reports", async () => {
 
 test("a phone can switch to an offered model, and gets a confirmation", async () => {
 	const agent = fakeAgent([
-		{ provider: "tlc-spark", id: "TLC-Spark", name: "TLC-Spark" },
+		{ provider: "tlc-spark", id: "TLC-Spark-Flash", name: "TLC-Spark-Flash" },
 		{ provider: "opencode-go", id: "glm-5.3-flash", name: "GLM" },
 	]);
 	const { server, bridge, phone } = await setup(agent);
@@ -100,7 +100,7 @@ test("a phone can switch to an offered model, and gets a confirmation", async ()
 });
 
 test("a phone cannot select a model the computer did not offer", async () => {
-	const agent = fakeAgent([{ provider: "tlc-spark", id: "TLC-Spark", name: "TLC-Spark" }]);
+	const agent = fakeAgent([{ provider: "tlc-spark", id: "TLC-Spark-Flash", name: "TLC-Spark-Flash" }]);
 	const { server, bridge, phone } = await setup(agent);
 	try {
 		send(phone, { type: "set_model", provider: "evil-provider", modelId: "anything" });

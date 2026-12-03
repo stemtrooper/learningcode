@@ -76,19 +76,19 @@ test("the Claude line is put on the Anthropic wire, at the base URL that wire ne
 });
 
 test("vendor-prefixed model ids survive the picker, slash and all", async () => {
-	// 68 of the 90 ids carry a vendor prefix (deepseek/deepseek-v4-pro), which is
+	// 81 of the 107 ids carry a vendor prefix (deepseek/deepseek-v4-pro), which is
 	// indistinguishable from the provider/id separator unless the split is right.
 	const dir = await scratch();
 	const listing = [
 		"provider     model                          context",
-		"tlc-spark    TLC-Spark                      32K",
+		"tlc-spark    TLC-Spark-Flash                      32K",
 		"commandcode  deepseek/deepseek-v4-pro       128K",
 		"commandcode  claude-sonnet-5-5              1M",
 		"explabs      glm-5.3-flash                  200K",
 	].join("\n");
 	await saveProviderKey(dir, "commandcode", "cmd_TESTKEY1234567890");
 	assert.deepEqual(visibleModelPatterns(listing, await loggedInProviders(dir, {})), [
-		"tlc-spark/TLC-Spark",
+		"tlc-spark/TLC-Spark-Flash",
 		"commandcode/deepseek/deepseek-v4-pro",
 		"commandcode/claude-sonnet-5-5",
 	]);

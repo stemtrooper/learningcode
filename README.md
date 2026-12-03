@@ -501,9 +501,9 @@ learningcode --model explabs/glm-5.3-flash
 
 **CommandCode.** [CommandCode](https://commandcode.ai/) serves its catalogue at
 `https://api.commandcode.ai/provider/v1`, mostly over OpenAI Chat Completions
-with its Claude line on Anthropic Messages. About ninety models join `/model`
-once a key is stored — from inside learningcode with `/login` (*Sign in with an
-API key*, then CommandCode), or from the shell:
+with its Claude line on Anthropic Messages. Just over a hundred models join
+`/model` once a key is stored — from inside learningcode with `/login` (*Sign in
+with an API key*, then CommandCode), or from the shell:
 
 ```bash
 learningcode --login-provider commandcode   # paste a key from commandcode.ai/settings/keys
@@ -547,15 +547,21 @@ any other provider. Expect a 429 rather than parallel fan-out.
 an open-source coding agent by Mario Zechner. It adds the TLC-Spark provider
 configuration, the TLC theme and banner, and the quota and seat commands.
 
-The underlying model is **Qwen3.8-27B**, served through TLC-Spark. Every turn is a
-separate request, takes a seat, and spends quota — an agent session that reads ten
-files costs roughly eleven turns. That is why the footer exists.
+The underlying model is **TLC-Spark-Flash (DeepSeek V4.1 Flash)**, served through
+TLC-Spark. Every turn is a separate request, takes a seat, and spends quota — an
+agent session that reads ten files costs roughly eleven turns. That is why the
+footer exists.
 
 Pi is pinned to an exact version on purpose: the runtime ships breaking changes
 often, and a student's install must not change underneath them mid-term.
 
 ## Changelog
 
+* **0.16.3** — Spark renamed its model to **TLC-Spark-Flash**; learningcode now
+  uses that name and migrates an existing `models.json` and saved model choice
+  on the next launch. `/seats` reads Spark's live queue again, so it reports
+  free seats and your place in the queue. CommandCode's catalogue was also
+  refreshed with the models it now serves.
 * **0.16.2** — updated to the Pi 1.5.0 runtime. Nothing changes in how you use
   learningcode: themes, Plan/Build mode, helpers, remote and TLC-Spark quota all
   behave the same. Streamed answers and large tool calls render faster, and tool

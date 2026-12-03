@@ -26,7 +26,7 @@ function start(mod, { entries = [], provider = "tlc-spark" } = {}) {
 	const notices = [];
 	const ctx = {
 		hasUI: true,
-		model: { provider, id: provider === "tlc-spark" ? "TLC-Spark" : "muse-spark" },
+		model: { provider, id: provider === "tlc-spark" ? "TLC-Spark-Flash" : "muse-spark" },
 		ui: { notify: (m, type) => notices.push({ m, type }) },
 		sessionManager: { getEntries: () => entries },
 	};
@@ -220,7 +220,7 @@ test("the reserve block survives alongside plan mode, and each reason stays its 
 			const ctx = {
 				hasUI: true,
 				mode: "tui",
-				model: { provider: "tlc-spark", id: "TLC-Spark" },
+				model: { provider: "tlc-spark", id: "TLC-Spark-Flash" },
 				sessionManager: { getEntries: () => [] },
 				ui: {
 					notify: () => {},

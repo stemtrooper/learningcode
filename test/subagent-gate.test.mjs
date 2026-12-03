@@ -4,7 +4,7 @@ import { PROVIDER_ID } from "../lib/config.mjs";
 import { CHILD_SPARK_REFUSAL, SPARK_REFUSAL, gateRun, modelIsSpark, refusalText, subagentsAllowed } from "../lib/subagent/gate.mjs";
 
 /**
- * The load-bearing rule: helpers run on every provider except TLC-Spark, which
+ * The load-bearing rule: helpers run on every provider except TLC-Spark-Flash, which
  * runs one generation per student. These are pure checks — no Pi, no spawn.
  */
 
@@ -17,7 +17,7 @@ test("Spark is refused and every other provider is allowed", () => {
 
 test("a child model is Spark only when it is exactly ours", () => {
 	assert.equal(modelIsSpark(PROVIDER_ID), true);
-	assert.equal(modelIsSpark(`${PROVIDER_ID}/TLC-Spark`), true);
+	assert.equal(modelIsSpark(`${PROVIDER_ID}/TLC-Spark-Flash`), true);
 	assert.equal(modelIsSpark("river/deepseek-ai/deepseek-v3"), false);
 	assert.equal(modelIsSpark("opencode-go/kimi"), false);
 	assert.equal(modelIsSpark(undefined), false);
@@ -30,7 +30,7 @@ test("the active provider alone decides the gate", () => {
 });
 
 test("one Spark child refuses the whole run, even beside good ones", () => {
-	const gate = gateRun({ providerId: "opencode-go", childModels: [`${PROVIDER_ID}/TLC-Spark`] });
+	const gate = gateRun({ providerId: "opencode-go", childModels: [`${PROVIDER_ID}/TLC-Spark-Flash`] });
 	assert.equal(gate.allowed, false);
 	assert.equal(gate.reason, "child-spark");
 });

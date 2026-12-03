@@ -4,7 +4,7 @@ import { modelScopePlan } from "../lib/model-scope.mjs";
 
 const LISTING = [
 	"provider     model                            context",
-	"tlc-spark    TLC-Spark                        32K",
+	"tlc-spark    TLC-Spark-Flash                        32K",
 	"orcarouter   openai/gpt-4o-mini              128K",
 	"orcarouter   deepseek/deepseek-v4.1-flash-free 128K",
 ].join("\n");
@@ -19,9 +19,23 @@ test("an unseeded scope is seeded from the providers logged in now", () => {
 		listModels: () => LISTING,
 	});
 	assert.equal(plan.seed, true);
-	assert.deepEqual(plan.enabledModels, ["tlc-spark/TLC-Spark", "orcarouter/openai/gpt-4o-mini", "orcarouter/deepseek/deepseek-v4.1-flash-free"]);
+	assert.deepEqual(plan.enabledModels, ["tlc-spark/TLC-Spark-Flash", "orcarouter/openai/gpt-4o-mini", "orcarouter/deepseek/deepseek-v4.1-flash-free"]);
 	assert.deepEqual(plan.patterns, plan.enabledModels);
 	assert.deepEqual(plan.providers.sort(), ["orcarouter", "tlc-spark"]);
+});
+
+test("the seed keeps the model the launch will use when the listing omits it", () => {
+	// First launch with an env key for another provider: Pi lists that provider,
+	// but the Spark token is not in auth.json yet, so Spark is missing from the
+	// listing even though it is the model the session starts on.
+	const plan = modelScopePlan({
+		enabledModels: null,
+		loggedIn: ["tlc-spark", "orcarouter"],
+		requiredModels: ["tlc-spark/TLC-Spark-Flash"],
+		listModels: () => ["provider     model                      context", "orcarouter   openai/gpt-4o-mini     128K"].join("\n"),
+	});
+	assert.equal(plan.seed, true);
+	assert.deepEqual(plan.enabledModels, ["tlc-spark/TLC-Spark-Flash", "orcarouter/openai/gpt-4o-mini"]);
 });
 
 test("nothing logged in leaves no scope to seed", () => {
@@ -34,7 +48,7 @@ test("nothing logged in leaves no scope to seed", () => {
 
 test("a settled scope with no new provider needs no change and no listing", () => {
 	const plan = modelScopePlan({
-		enabledModels: ["tlc-spark/TLC-Spark", "orcarouter/openai/gpt-4o-mini"],
+		enabledModels: ["tlc-spark/TLC-Spark-Flash", "orcarouter/openai/gpt-4o-mini"],
 		scopedProviders: ["tlc-spark", "orcarouter"],
 		loggedIn: ["tlc-spark", "orcarouter"],
 		listModels: unusedListing,
@@ -44,7 +58,7 @@ test("a settled scope with no new provider needs no change and no listing", () =
 
 test("a provider signed into after the seed has its models folded in once", () => {
 	const plan = modelScopePlan({
-		enabledModels: ["tlc-spark/TLC-Spark"],
+		enabledModels: ["tlc-spark/TLC-Spark-Flash"],
 		scopedProviders: ["tlc-spark"],
 		loggedIn: ["tlc-spark", "orcarouter"],
 		listModels: () => LISTING,
@@ -60,7 +74,7 @@ test("a provider the student emptied is never re-added once it is recorded", () 
 	// considered, so a later launch must leave the scope alone even though
 	// OrcaRouter is logged in and absent from it.
 	const plan = modelScopePlan({
-		enabledModels: ["tlc-spark/TLC-Spark"],
+		enabledModels: ["tlc-spark/TLC-Spark-Flash"],
 		scopedProviders: ["tlc-spark", "orcarouter"],
 		loggedIn: ["tlc-spark", "orcarouter"],
 		listModels: unusedListing,
@@ -72,7 +86,7 @@ test("a pre-bookkeeping scope infers its providers from what it contains", () =>
 	// No scopedProviders key yet: tlc-spark is represented, orcarouter is not,
 	// so orcarouter is the one new provider to fold in.
 	const plan = modelScopePlan({
-		enabledModels: ["tlc-spark/TLC-Spark"],
+		enabledModels: ["tlc-spark/TLC-Spark-Flash"],
 		scopedProviders: new Set(),
 		loggedIn: ["tlc-spark", "orcarouter"],
 		listModels: () => LISTING,
@@ -86,7 +100,7 @@ test("a pre-bookkeeping scope with nothing new still records its baseline", () =
 	// inferred baseline is persisted so the next launch can tell a genuinely
 	// new provider apart from one already considered.
 	const plan = modelScopePlan({
-		enabledModels: ["tlc-spark/TLC-Spark", "orcarouter/openai/gpt-4o-mini"],
+		enabledModels: ["tlc-spark/TLC-Spark-Flash", "orcarouter/openai/gpt-4o-mini"],
 		scopedProviders: new Set(),
 		loggedIn: ["tlc-spark", "orcarouter"],
 		listModels: () => LISTING,

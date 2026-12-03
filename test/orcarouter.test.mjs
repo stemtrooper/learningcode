@@ -250,14 +250,14 @@ test("the picker keeps only OrcaRouter models once it is logged in to", async ()
 	const dir = await scratch();
 	const listing = [
 		"provider     model                        context",
-		"tlc-spark    TLC-Spark                    32K",
+		"tlc-spark    TLC-Spark-Flash                    32K",
 		"anthropic    claude-sonnet-5             1M",
 		"orcarouter   openai/gpt-4o-mini          128K",
 		"orcarouter   anthropic/claude-sonnet-4.6 1M",
 	].join("\n");
 	await saveProviderKey(dir, "orcarouter", "sk-orca-TESTKEY1234567890");
 	assert.deepEqual(visibleModelPatterns(listing, await loggedInProviders(dir, {})), [
-		"tlc-spark/TLC-Spark",
+		"tlc-spark/TLC-Spark-Flash",
 		"orcarouter/openai/gpt-4o-mini",
 		"orcarouter/anthropic/claude-sonnet-4.6",
 	]);

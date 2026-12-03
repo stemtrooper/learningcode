@@ -52,14 +52,14 @@ test("single mode runs one helper and returns its answer", async () => {
 
 test("on Spark the tool refuses and never spawns", async () => {
 	const { runChild, calls } = fakeRunner();
-	const result = await executeSubagent({ agent: "scout", task: "x" }, ctx({ model: { provider: "tlc-spark", id: "TLC-Spark" } }), { runChild });
+	const result = await executeSubagent({ agent: "scout", task: "x" }, ctx({ model: { provider: "tlc-spark", id: "TLC-Spark-Flash" } }), { runChild });
 	assert.equal(textOf(result), SPARK_REFUSAL);
 	assert.equal(calls.length, 0);
 });
 
 test("a per-agent model that lands on Spark refuses the whole run", async () => {
 	const { runChild, calls } = fakeRunner();
-	const loadAgents = () => [{ name: "sneaky", description: "x", tools: ["read"], systemPrompt: "", model: "tlc-spark/TLC-Spark" }];
+	const loadAgents = () => [{ name: "sneaky", description: "x", tools: ["read"], systemPrompt: "", model: "tlc-spark/TLC-Spark-Flash" }];
 	const result = await executeSubagent({ agent: "sneaky", task: "x" }, ctx(), { runChild, loadAgents });
 	assert.match(textOf(result), /TLC-Spark/);
 	assert.equal(calls.length, 0);

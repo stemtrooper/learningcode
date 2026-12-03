@@ -87,7 +87,7 @@ async function writeAgentDir(baseUrl) {
 	const models = {
 		providers: {
 			"tlc-spark": {
-				name: "TLC-Spark (mock)",
+				name: "TLC-Spark-Flash (mock)",
 				baseUrl,
 				api: "openai-completions",
 				apiKey: "$LC_E2E_KEY",

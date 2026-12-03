@@ -41,7 +41,7 @@ async function withIsolatedSparkEnv(fn) {
 
 const scratch = () => mkdtemp(join(tmpdir(), "learningcode-"));
 
-test("seeds TLC-Spark with the compat flags Spark requires", async () => {
+test("seeds TLC-Spark-Flash with the compat flags Spark requires", async () => {
 	const dir = await scratch();
 	const result = await ensureSparkProvider(dir);
 
@@ -61,11 +61,34 @@ test("seeds TLC-Spark with the compat flags Spark requires", async () => {
 	assert.equal(provider.compat.supportsReasoningEffort, false);
 
 	const model = provider.models[0];
-	assert.equal(model.id, "TLC-Spark");
+	assert.equal(model.id, "TLC-Spark-Flash");
 	assert.equal(model.contextWindow, 32768);
 	assert.equal(model.maxTokens, 8192);
 	// Spark bills chain-of-thought but never forwards it, so thinking is off.
 	assert.equal(model.reasoning, false);
+});
+
+test("migrates a stored TLC-Spark model to TLC-Spark-Flash in place", async () => {
+	const dir = await scratch();
+	try {
+		await ensureSparkProvider(dir);
+		const path = modelsPath(dir);
+		const models = JSON.parse(await readFile(path, "utf-8"));
+		const provider = models.providers["tlc-spark"];
+		provider.baseUrl = "http://localhost:3000/v1";
+		provider.models = [{ ...provider.models[0], id: "TLC-Spark", name: "TLC-Spark", maxTokens: 4096 }];
+		await writeFile(path, JSON.stringify(models, null, 2));
+
+		const result = await ensureSparkProvider(dir);
+		assert.equal(result.migrated, true);
+		const after = JSON.parse(await readFile(path, "utf-8"));
+		assert.equal(after.providers["tlc-spark"].models.length, 1);
+		assert.equal(after.providers["tlc-spark"].models[0].id, "TLC-Spark-Flash");
+		assert.equal(after.providers["tlc-spark"].baseUrl, "http://localhost:3000/v1");
+		assert.equal(after.providers["tlc-spark"].models[0].maxTokens, 8192);
+	} finally {
+		await rm(dir, { recursive: true, force: true });
+	}
 });
 
 test("is idempotent and never clobbers student edits", async () => {
@@ -609,6 +632,25 @@ test("unlimited and no-daily-cap accounts are not rendered as zero allowance", a
   assert.match(quota._internals.quotaLine(capped), /resets Fri 00:00 \(in /);
 });
 
+test("/seats renders Spark's real queue shape", async () => {
+  const jiti = createJiti(import.meta.url);
+  const quota = await jiti.import("../extensions/spark-quota.ts");
+
+  // The live endpoint: {"seats":120,"inUse":0,"running":[],"queued":[],"you":{"state":"idle"}}
+  const idle = { seats: 120, inUse: 0, running: [], queued: [], you: { state: "idle" } };
+  assert.match(quota._internals.queueLine(idle), /0 of 120 in use, 120 free/);
+
+  const busy = { seats: 12, inUse: 9, running: [], queued: [{}, {}], you: { state: "idle" } };
+  assert.match(quota._internals.queueLine(busy), /9 of 12 in use, 3 free/);
+  assert.match(quota._internals.queueLine(busy), /2 waiting in the queue/);
+
+  const mine = { seats: 12, inUse: 9, running: [], queued: [{}], you: { state: "generating" } };
+  assert.match(quota._internals.queueLine(mine), /generating your reply/);
+
+  // An unexpected shape still surfaces something rather than throwing.
+  assert.match(quota._internals.queueLine({ available: 4 }), /available 4/);
+});
+
 test("quota pacing turns tokens into about-how-many-steps, with no dollars", async () => {
   const jiti = createJiti(import.meta.url);
   const quota = await jiti.import("../extensions/spark-quota.ts");
@@ -670,7 +712,7 @@ test("the footer shows the pace estimate wide and drops it narrow", async () => 
     const ctx = {
       hasUI: true,
       mode: "tui",
-      model: { provider: "tlc-spark", id: "TLC-Spark" },
+      model: { provider: "tlc-spark", id: "TLC-Spark-Flash" },
       sessionManager: { getEntries: () => [] },
       modelRegistry: { find: () => undefined },
       ui: { setFooter: (f) => (footerFactory = f) },
@@ -907,7 +949,7 @@ test("the footer totals session spend and prices it from the catalog", async () 
   assert.equal(spendText({ tokens: 1600, dollars: null }), "sess 2k");
   assert.equal(spendText({ tokens: 1600, dollars: 0.00282 }), "sess 2k ≈$0.00");
 
-  assert.equal(shortModelId("tlc-spark/TLC-Spark"), "TLC-Spark");
+  assert.equal(shortModelId("tlc-spark/TLC-Spark-Flash"), "TLC-Spark-Flash");
   assert.equal(shortModelId("opencode-go/muse-spark-1.3-contributor"), "muse-spark-1.3-…");
 });
 

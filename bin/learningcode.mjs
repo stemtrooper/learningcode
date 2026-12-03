@@ -45,7 +45,7 @@ import {
 } from "../lib/orcarouter.mjs";
 import { ensureSparkProvider, modelsPath, retargetProvider } from "../lib/models.mjs";
 import { modelScopePlan } from "../lib/model-scope.mjs";
-import { ensureQuietStartup, ensureThinkingCycleKey, extendModelScope, persistedModelPrefs, scopedProviders, seedModelPrefs } from "../lib/settings.mjs";
+import { ensureQuietStartup, ensureThinkingCycleKey, extendModelScope, migrateSparkModelPrefs, persistedModelPrefs, scopedProviders, seedModelPrefs } from "../lib/settings.mjs";
 import { ensureThemes, preferredTheme } from "../lib/themes.mjs";
 import {
 	hasToken,
@@ -498,6 +498,7 @@ async function main() {
 		await retargetProvider(dir, baseUrl);
 	}
 	await ensureSparkProvider(dir);
+	await migrateSparkModelPrefs(dir);
 	await ensureTokenHarborProvider(dir).catch(() => {});
 	await ensureRiverProvider(dir).catch(() => {});
 	await ensureExplabsProvider(dir).catch(() => {});
@@ -620,6 +621,7 @@ async function main() {
 			enabledModels: persisted.enabledModels,
 			scopedProviders: await scopedProviders(dir),
 			loggedIn: await loggedInProviders(dir),
+			requiredModels: [effectiveModel],
 			listModels: () => piModelListing(piEntry, dir),
 		});
 		if (plan?.seed) {

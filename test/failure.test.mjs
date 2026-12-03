@@ -41,6 +41,12 @@ test("queue position never invents a wait time", () => {
 	assert.match(queuePositionLine({ position: 0 }), /free/);
 	assert.equal(queuePositionLine({ active: 5 }), null, "no position, no fiction");
 	assert.equal(queuePositionLine(null), null);
+
+	// Spark's real /v1/queue puts the caller under `you`.
+	assert.match(queuePositionLine({ you: { state: "queued", position: 2 } }), /You are #2/);
+	assert.match(queuePositionLine({ you: { state: "queued" } }), /in the seat queue/);
+	assert.equal(queuePositionLine({ seats: 120, inUse: 0, you: { state: "idle" } }), null);
+	assert.equal(queuePositionLine({ seats: 120, inUse: 1, you: { state: "generating" } }), null);
 });
 
 test("a fatal error is one line for a student, a stack only on request", () => {

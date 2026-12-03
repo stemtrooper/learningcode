@@ -31,7 +31,7 @@ test("toolTarget is empty when there is nothing worth showing", () => {
 
 test("the status line leads with the dot and the activity, so it survives narrowing", () => {
 	const wide = formatStatusLine(
-		{ online: true, activity: "running edit …/src/app.js", folder: "homework-3", model: "TLC-Spark", phones: 1, queued: 2 },
+		{ online: true, activity: "running edit …/src/app.js", folder: "homework-3", model: "TLC-Spark-Flash", phones: 1, queued: 2 },
 		100,
 	);
 	assert.match(wide, /● running edit …\/src\/app\.js/);
@@ -54,7 +54,7 @@ test("offline shows reconnecting, not a stale activity", () => {
 test("RemoteConsole paints a status line in place and scrolls log lines above it", () => {
 	const out = capture();
 	const screen = new RemoteConsole({ write: out.write, tty: true, width: 100 });
-	screen.setState({ online: true, phones: 1, folder: "homework-3", model: "TLC-Spark", activity: "idle" });
+	screen.setState({ online: true, phones: 1, folder: "homework-3", model: "TLC-Spark-Flash", activity: "idle" });
 	assert.match(out.text(), /● idle/);
 	assert.ok(out.text().includes("\r\x1b[2K"), "the status row is repainted, not appended");
 

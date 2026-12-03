@@ -35,7 +35,7 @@ async function startMockSpark() {
 	const server = createServer((request, response) => {
 		if (request.url === "/v1/models") {
 			response.writeHead(200, { "content-type": "application/json" });
-			response.end(JSON.stringify({ data: [{ id: "TLC-Spark", object: "model" }] }));
+			response.end(JSON.stringify({ data: [{ id: "TLC-Spark-Flash", object: "model" }] }));
 			return;
 		}
 		request.resume();
